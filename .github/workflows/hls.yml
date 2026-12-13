@@ -1,9 +1,9 @@
 name: Ejecutar HLS con FlareGUI
 
 on:
-  #schedule:
-    # Se ejecuta cada 5 horas y 30 minutos
-    #- cron: '30 */9 * * *'
+  # schedule:
+  #   # Se ejecuta cada 5 horas y 30 minutos
+  #   - cron: '30 */9 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -16,11 +16,11 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Clonar repositorio
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      # ✅ CORRECCIÓN: Reemplazamos actions/checkout@v4 por git clone manual
+      # Esto soluciona el error de incompatibilidad SHA-1 vs SHA-256.
+      - name: Clonar repositorio manualmente
+        run: |
+          git clone --depth 1 --branch ${{ github.ref_name }} https://github.com/${{ github.repository }}.git .
 
       - name: Configurar Python
         uses: actions/setup-python@v5
