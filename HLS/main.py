@@ -56,41 +56,76 @@ def esperar_servidor(server_process, timeout=60):
         time.sleep(1)
     raise RuntimeError("El servidor web no respondio a tiempo.")
 
+# ✅ FUNCIÓN CORREGIDA CON REINTENTOS Y MAYOR TIMEOUT
 def iniciar_flaregui():
-    print("[FlareGUI] Iniciando tunel...", flush=True)
+    max_intentos = 3
+    timeout_por_intento = 60  # Aumentado de 45 a 60 segundos por intento
     log_file = "flaregui_output.log"
-    
-    with open(log_file, "w") as f:
+
+    for intento in range(1, max_intentos + 1):
+        print(f"[FlareGUI] Iniciando túnel (Intento {intento}/{max_intentos})...", flush=True)
+        
+        # Limpiar el log anterior para no leer basura de intentos pasados
+        with open(log_file, "w") as f:
+            pass
+        
+        # Mantenemos el archivo abierto para que el proceso hijo escriba en él
+        f_out = open(log_file, "a")
         process = subprocess.Popen(
             f"npx -y flaregui --port {PORT}", 
             shell=True, 
-            stdout=f, 
+            stdout=f_out, 
             stderr=subprocess.STDOUT, 
             text=True
         )
-    
-    url = None
-    for _ in range(45):
-        time.sleep(1)
-        if process.poll() is not None:
-            print(f"[FlareGUI] [WARN] El proceso termino prematuramente. Revisa {log_file}", flush=True)
-            break
-        try:
-            with open(log_file, "r") as f:
-                content = f.read()
-                match = re.search(r'https://[a-zA-Z0-9-]+\.trycloudflare\.com', content)
-                if match:
-                    url = match.group(0)
-                    break
-        except Exception:
-            pass
-            
-    if url:
-        print(f"[FlareGUI] [OK] URL detectada: {url}", flush=True)
-    else:
-        print(f"[FlareGUI] [WARN] No se detecto la URL a tiempo. Revisa {log_file}", flush=True)
         
-    return process, url
+        url = None
+        for segundo in range(timeout_por_intento):
+            time.sleep(1)
+            
+            # Si el proceso muere prematuramente, salimos del bucle
+            if process.poll() is not None:
+                print(f"[FlareGUI] [WARN] El proceso terminó prematuramente en el segundo {segundo}.", flush=True)
+                break
+            
+            # Leer el log para buscar la URL de Cloudflare
+            try:
+                with open(log_file, "r") as f_read:
+                    content = f_read.read()
+                    match = re.search(r'https://[a-zA-Z0-9-]+\.trycloudflare\.com', content)
+                    if match:
+                        url = match.group(0)
+                        break
+            except Exception:
+                pass
+        
+        if url:
+            print(f"[FlareGUI] [OK] URL detectada: {url}", flush=True)
+            return process, url
+        else:
+            print(f"[FlareGUI] [WARN] No se detectó la URL en el intento {intento}.", flush=True)
+            # Matar el proceso si falló
+            try:
+                process.terminate()
+            except Exception:
+                pass
+            finally:
+                f_out.close()
+            
+            # Imprimir las últimas líneas del log para depurar por qué falló
+            try:
+                with open(log_file, "r") as f_read:
+                    lines = f_read.readlines()
+                    print("[FlareGUI] Últimas líneas del log:")
+                    for line in lines[-10:]:
+                        print("  ", line.strip())
+            except Exception:
+                pass
+            
+            time.sleep(3)  # Esperar un poco antes de reintentar
+
+    print(f"[FlareGUI] [ERROR] No se pudo obtener la URL tras {max_intentos} intentos.", flush=True)
+    return None, None
 
 if __name__ == "__main__":
     print("[HLS] Iniciando servidor web...", flush=True)
@@ -102,7 +137,7 @@ if __name__ == "__main__":
     ])
     esperar_servidor(server_process)
 
-    # 2. Iniciar el tunel de Cloudflare
+    # 2. Iniciar el tunel de Cloudflare (Ahora con reintentos)
     flaregui_process, url_publica = iniciar_flaregui()
 
     # 3. Iniciar el Bot de Telegram
@@ -123,8 +158,16 @@ if __name__ == "__main__":
             if bot_process.poll() is not None:
                 print("[HLS] [ERROR] El bot de Telegram ha caido.", flush=True)
                 break
+            # Si el túnel cae, avisamos pero no matamos el bot
+            if flaregui_process is not None and flaregui_process.poll() is not None:
+                print("[HLS] [WARN] El túnel de Cloudflare ha caido, pero el bot sigue procesando videos.", flush=True)
+                # Opcional: Podrías intentar reiniciar el túnel aquí en un bucle
+                # flaregui_process, url_publica = iniciar_flaregui()
+                # if url_publica:
+                #     enviar_url_telegram(url_publica)
     except KeyboardInterrupt:
         print("\n[HLS] Deteniendo procesos...", flush=True)
-        flaregui_process.terminate()
+        if flaregui_process:
+            flaregui_process.terminate()
         bot_process.terminate()
         server_process.terminate()
