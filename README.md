@@ -2,7 +2,7 @@
 
 ### Procesamiento de videos y streaming HLS desde Telegram
 
-Bot privado de Telegram que recibe videos, genera distintas calidades HLS y MP4 con FFmpeg y, opcionalmente, sube el HLS a ToDus S3. Incluye un servidor web con reproductor, ajustes, seguimiento del almacenamiento y herramientas para verificar y reparar archivos en la nube.
+Bot privado de Telegram que recibe videos, genera distintas calidades HLS y MP4 con FFmpeg y, opcionalmente, sube el HLS a una nube S3 compatible. Incluye un servidor web con reproductor, ajustes, seguimiento del almacenamiento y herramientas para verificar y reparar archivos en la nube.
 
 ---
 
@@ -20,10 +20,10 @@ Bot privado de Telegram que recibe videos, genera distintas calidades HLS y MP4 
 ### ☁️ ToDus
 
 - 📤 Subida opcional de los archivos HLS a ToDus S3.
-- 🖥️ Configuración del host de ToDus (`stickers` o `stream`).
+- 🖥️ Configuración del host de S3 (`stickers` o `stream`).
 - 🔍 Verificación de la presencia de archivos HLS en la nube con `/todusVerify`.
 - ♻️ Opción en Settings para revisar cada 10 segundos los archivos y volver a subir los que falten. Requiere conservar una copia local del HLS.
-- 🗑️ Endpoints para eliminar videos locales o sus archivos de ToDus.
+- 🗑️ Endpoints para eliminar videos locales o sus archivos de S3.
 
 ### 📤 Telegram y administración
 
