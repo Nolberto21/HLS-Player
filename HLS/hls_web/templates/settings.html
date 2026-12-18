@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuración · HLS ToDus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/settings.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ NAV ============ -->
+  <nav class="top-nav">
+    <a href="/player" class="nav-btn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      Player
+    </a>
+    <a href="/settings" class="nav-btn active">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Configuración</h1>
+      <div class="sub">Ajustes aplicados en caliente · sin reiniciar el servidor</div>
+    </div>
+  </header>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs">
+    <div class="tab active" data-tab="stream">📹 Stream</div>
+    <div class="tab" data-tab="todus">☁️ ToDus</div>
+    <div class="tab" data-tab="telegram">📤 Telegram</div>
+    <div class="tab" data-tab="info">ℹ️ Sistema</div>
+  </div>
+
+  <!-- ============================================================
+       PANEL STREAM
+       ============================================================ -->
+  <div class="panel active" id="panel-stream">
+
+    <section class="card">
+      <h2>Perfil de compresión <span class="badge">selección única</span></h2>
+      <p class="desc">Determina el equilibrio entre calidad y tamaño del archivo. Se aplica a los próximos videos procesados.</p>
+      <div class="grid" id="profiles-grid"><div class="loading">Cargando perfiles…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Calidades a generar <span class="badge">selección múltiple</span></h2>
+      <p class="desc">Selecciona una o varias resoluciones. Cada calidad genera su propio HLS y MP4.</p>
+      <div class="grid" id="qualities-grid"><div class="loading">Cargando calidades…</div></div>
+    </section>
+
+    <div class="actions">
+      <div class="status" id="status-stream"><span class="dot"></span><span id="status-text-stream">Listo</span></div>
+      <button class="btn btn-ghost" id="btn-reload-stream">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Recargar
+      </button>
+      <button class="btn btn-primary" id="btn-save-stream" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Guardar cambios
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PANEL TODUS
+       ============================================================ -->
+  <div class="panel" id="panel-todus">
+
+    <section class="card">
+      <h2>Guardar HLS en ToDus <span class="badge green">recomendado</span></h2>
+      <p class="desc">
+        Si está activo, cada video se sube también a
+        <code>stickers.todus.cu/public/hls/&lt;video&gt;/</code>
+        y podrás reproducirlo gastando el paquete de ToDus en vez de tu conexión normal.
+      </p>
+
+      <div class="switch-row">
+        <div class="label">
+          <span class="title">Guardar HLS en ToDus</span>
+          <span class="sub">Sube master.m3u8 + playlists + segmentos .ts a ToDus</span>
+        </div>
+        <div class="switch big" id="sw-todus" data-key="guardar_en_todus"></div>
+      </div>
+
+      <div class="switch-row">
+        <div class="label">
+          <span class="title">Reparar archivos faltantes automáticamente</span>
+          <span class="sub">Comprueba cada 10 segundos los HLS completados y los vuelve a subir si faltan en ToDus. Requiere conservar los archivos locales.</span>
+        </div>
+        <div class="switch big" id="sw-auto-reparar-todus" data-key="auto_reparar_todus"></div>
+      </div>
+
+      <div class="todus-status off" id="todus-status">
+        <span class="dot"></span>
+        <span id="todus-status-text">ToDus desactivado</span>
+      </div>
+
+      <div class="info-panel">
+        <strong>📡 Ruta en ToDus:</strong><br>
+        <code>https://stickers.todus.cu/public/hls/&lt;video&gt;/master.m3u8</code>
+        <div class="row">
+          <span>🎬 master.m3u8</span>
+          <span>📄 &lt;video&gt; &lt;calidad&gt;/playlist.m3u8</span>
+          <span>🧩 segmentNNN.ts</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <div class="status" id="status-todus"><span class="dot"></span><span id="status-text-todus">Listo</span></div>
+      <button class="btn btn-ghost" id="btn-reload-todus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Recargar
+      </button>
+      <button class="btn btn-primary" id="btn-save-todus" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Guardar cambios
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PANEL TELEGRAM MP4
+       ============================================================ -->
+  <div class="panel" id="panel-telegram">
+
+    <section class="card">
+      <h2>Subir MP4 a Telegram <span class="badge">opcional</span></h2>
+      <p class="desc">
+        Si está activo, tras procesar cada video se suben los MP4 generados al canal/grupo indicado.
+        El bot debe ser miembro (idealmente administrador) de ese canal para poder publicar.
+      </p>
+
+      <div class="switch-row">
+        <div class="label">
+          <span class="title">Subir MP4 a Telegram</span>
+          <span class="sub">Envía los MP4 generados al canal/grupo configurado</span>
+        </div>
+        <div class="switch big" id="sw-mp4-telegram" data-key="subir_mp4_telegram"></div>
+      </div>
+
+      <div class="switch-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div class="label">
+          <span class="title">Canal donde se subirán los MP4</span>
+          <span class="sub">Enlace de invitación (https://t.me/+...) o @usuario del canal/grupo</span>
+        </div>
+        <input type="text" id="inp-canal-mp4" class="text-input"
+               placeholder="https://t.me/+VAy445j3RjMyM2Ux">
+      </div>
+
+      <div class="todus-status off" id="mp4-status">
+        <span class="dot"></span>
+        <span id="mp4-status-text">Subida a Telegram desactivada</span>
+      </div>
+
+      <div class="info-panel">
+        <strong>ℹ️ Requisito:</strong> el bot debe estar añadido al canal/grupo como
+        administrador (o miembro con permiso de publicar). Si usas un enlace
+        <code>https://t.me/+...</code>, el bot intentará unirse automáticamente la primera vez.
+      </div>
+    </section>
+
+    <div class="actions">
+      <div class="status" id="status-mp4"><span class="dot"></span><span id="status-text-mp4">Listo</span></div>
+      <button class="btn btn-ghost" id="btn-reload-mp4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Recargar
+      </button>
+      <button class="btn btn-primary" id="btn-save-mp4" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Guardar cambios
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PANEL INFO
+       ============================================================ -->
+  <div class="panel" id="panel-info">
+
+    <section class="card">
+      <h2>Almacenamiento</h2>
+      <p class="desc">Uso actual del disco (15 GB simulados).</p>
+      <div id="storage-info"><div class="loading">Cargando…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Base de datos</h2>
+      <p class="desc">Resumen de la DB SQLite.</p>
+      <div id="db-info"><div class="loading">Cargando…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Endpoints</h2>
+      <p class="desc">Referencia rápida de la API.</p>
+      <div class="info-panel">
+        <code>GET /list</code> — lista de videos<br>
+        <code>GET /status/&lt;id&gt;</code> — estado de un video<br>
+        <code>GET /stream/&lt;id&gt;/master.m3u8</code> — master (ToDus o local)<br>
+        <code>POST /api/settings/stream</code> — guardar config<br>
+        <code>POST /api/todus/upload/&lt;id&gt;</code> — subir a ToDus manual<br>
+        <code>DELETE /api/todus/&lt;id&gt;</code> — borrar de ToDus<br>
+        <code>DELETE /media/&lt;id&gt;</code> — borrar local + ToDus
+      </div>
+    </section>
+
+    <div class="actions">
+      <div class="status" id="status-info"><span class="dot"></span><span id="status-text-info">Listo</span></div>
+      <button class="btn btn-ghost" id="btn-reload-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Recargar
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">
+  <div class="ic" id="toast-ic"></div>
+  <span id="toast-text"></span>
+</div>
+
+<script src="/static/js/settings/state.js"></script>
+<script src="/static/js/settings/ui.js"></script>
+<script src="/static/js/settings/stream.js"></script>
+<script src="/static/js/settings/todus.js"></script>
+<script src="/static/js/settings/mp4.js"></script>
+<script src="/static/js/settings/info.js"></script>
+<script src="/static/js/settings/main.js"></script>
+</body>
+</html>

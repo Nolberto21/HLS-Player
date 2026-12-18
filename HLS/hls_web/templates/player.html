@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 Player · HLS ToDus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@0.14.17/dist/hls.min.js"></script>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/player.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ NAV ============ -->
+  <nav class="top-nav">
+    <a href="/player" class="nav-btn active">
+      <i class="fas fa-play-circle"></i>
+      <span><span class="label-long">Player</span></span>
+    </a>
+    <a href="/settings" class="nav-btn">
+      <i class="fas fa-cog"></i>
+      <span><span class="label-long">Settings</span></span>
+    </a>
+  </nav>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <h1><i class="fas fa-play-circle"></i> Player</h1>
+    <p>Streaming HLS · servido desde tu servidor o desde ToDus</p>
+  </header>
+
+  <!-- ============ STORAGE ============ -->
+  <div class="storage-card">
+    <div class="left">
+      <i class="fas fa-hdd"></i>
+      <div>
+        <div class="label">ALMACENAMIENTO</div>
+        <div class="numbers">
+          <span class="total"><span id="storageTotal">15</span> GB</span>
+          <span class="sep">·</span>
+          <span class="used"><i class="fas fa-check-circle"></i> Usado: <span id="storageUsed">0</span> GB</span>
+          <span class="sep">·</span>
+          <span class="free"><i class="fas fa-circle"></i> Libre: <span id="storageFree">15</span> GB</span>
+          <span class="sep">·</span>
+          <span class="pct" id="storagePercent">0% usado</span>
+        </div>
+      </div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar"><div class="fill" id="storageBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ PLAYER ============ -->
+  <div class="card">
+    <div class="video-wrapper" id="playerWrapper">
+      <video id="video" playsinline preload="metadata"></video>
+
+      <div class="custom-controls paused" id="customControls">
+        <div class="progress-container" id="progressContainer">
+          <div class="progress-buffered" id="progressBuffered"></div>
+          <div class="progress-played" id="progressPlayed"></div>
+          <div class="progress-thumb" id="progressThumb"></div>
+        </div>
+
+        <div class="controls-row">
+          <div class="left-controls">
+            <button class="c-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+            <div class="volume-container">
+              <button class="c-btn" id="muteBtn"><i class="fas fa-volume-up"></i></button>
+              <input type="range" class="volume-bar" id="volumeBar" min="0" max="1" step="0.05" value="1">
+            </div>
+            <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+          </div>
+
+          <div class="right-controls">
+            <button class="c-btn" id="btn-fit-mode" onclick="toggleFitMode()" title="Ajustar/Rellenar pantalla">
+              <i class="fas fa-expand-arrows-alt"></i>
+            </button>
+            <button class="c-btn" onclick="toggleFullscreen()" title="Pantalla completa">
+              <i class="fas fa-expand"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info del video -->
+    <div class="player-info">
+      <div>
+        <div class="title" id="videoTitle">Sin video cargado</div>
+        <div class="meta" id="videoMeta">Selecciona un video de la lista</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="status-badge idle" id="videoStatus">
+          <i class="fas fa-circle"></i> Esperando
+        </span>
+        <span class="status-badge todus" id="sourceBadge" style="display:none">
+          <i class="fas fa-cloud"></i> ToDus
+        </span>
+        <span class="status-badge stream-host" id="hostBadge" style="display:none">
+          <i class="fas fa-server"></i> stream
+        </span>
+      </div>
+    </div>
+
+    <!-- Selector de calidad HLS -->
+    <div class="quality-selector" id="qualitySelector">
+      <span class="label"><i class="fas fa-sliders-h"></i> Calidad:</span>
+      <span class="quality-badge auto active" data-level="-1" onclick="switchQuality(-1)">
+        <i class="fas fa-magic"></i> Auto
+      </span>
+      <button class="btn btn-ghost btn-sm" id="resubirCalidadBtn" onclick="resubirCalidadActual()" disabled title="Selecciona o espera una calidad activa">
+        <i class="fas fa-cloud-upload-alt"></i> Resubir calidad a ToDus
+      </button>
+    </div>
+
+    <!-- Info del video -->
+    <div class="info-panel" id="infoPanel" style="display:none">
+      <div class="row">
+        <div class="item">
+          <span class="label">Bitrate</span>
+          <span class="value" id="bitrateInfo">-</span>
+        </div>
+        <div class="item">
+          <span class="label">Resolución</span>
+          <span class="value" id="resolutionInfo">-</span>
+        </div>
+        <div class="item">
+          <span class="label">Codec</span>
+          <span class="value" id="codecInfo">H.264</span>
+        </div>
+        <div class="item">
+          <span class="label">Perfil</span>
+          <span class="value" id="profileInfo">-</span>
+        </div>
+        <div class="item">
+          <span class="label">Host</span>
+          <span class="value" id="hostInfo">Local</span>
+        </div>
+      </div>
+      <div class="desc-block">
+        <span class="label"><i class="fas fa-align-left"></i> Descripción</span>
+        <div class="text empty" id="descriptionInfo">Cargando…</div>
+      </div>
+    </div>
+
+    <!-- Progreso ffmpeg inline -->
+    <div class="progress-panel" id="progressPanel">
+      <div class="top">
+        <div class="title">
+          <span class="spinner"></span>
+          <span id="progressTitle">Procesando video…</span>
+        </div>
+        <span class="pct" id="progressPct">0%</span>
+      </div>
+      <div class="bar"><div class="fill" id="progressBar" style="width:0%"></div></div>
+      <div class="details">
+        <span id="progressStage">Iniciando…</span>
+        <span class="tag" id="progressQuality">—</span>
+        <span id="progressTime">00:00 / 00:00</span>
+        <span id="progressFps">FPS: 0</span>
+      </div>
+    </div>
+
+    <div class="hls-status-panel" id="hlsStatusPanel" aria-live="polite">
+      <div class="hls-status-head">
+        <strong><i class="fas fa-server"></i> Estado de archivos HLS</strong>
+        <small id="hlsStatusUpdated">Esperando información…</small>
+      </div>
+      <div class="hls-status-grid">
+        <div class="hls-status-item" id="hlsLocalStatus"><b>Servidor local</b><span>Comprobando…</span></div>
+        <div class="hls-status-item" id="hlsRemoteStatus"><b>ToDus</b><span>Comprobando…</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LISTA ============ -->
+  <div class="card">
+    <div class="list-header">
+      <h2>
+        <i class="fas fa-list"></i>
+        Videos disponibles
+        <span class="count-badge" id="videoCount" style="background:rgba(79,172,254,.15);color:#4facfe;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700">0</span>
+      </h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="refreshListBtn" onclick="refreshListSoft()">
+          <i class="fas fa-sync"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="row">
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Buscar por nombre, descripción, calidad o ID…">
+        </div>
+      </div>
+      <div class="row">
+        <div class="chip-group">
+          <button class="chip active" data-filter="status" data-value="all">
+            Todos <span class="count" id="count-all">0</span>
+          </button>
+          <button class="chip status-completed" data-filter="status" data-value="completed">
+            ✅ Listos <span class="count" id="count-completed">0</span>
+          </button>
+          <button class="chip status-processing" data-filter="status" data-value="processing">
+            ⏳ Procesando <span class="count" id="count-processing">0</span>
+          </button>
+        </div>
+        <div class="chip-group">
+          <button class="chip active" data-filter="source" data-value="any">Cualquier fuente</button>
+          <button class="chip" data-filter="source" data-value="todus">☁️ ToDus</button>
+          <button class="chip" data-filter="source" data-value="local">💾 Local</button>
+        </div>
+      </div>
+      <div class="filters-meta">
+        <span>Mostrando <strong id="showingCount">0</strong> de <strong id="totalCount">0</strong> videos</span>
+      </div>
+    </div>
+
+    <div class="video-list" id="videoList">
+      <div class="skeleton"><div class="bar"></div><div class="bar small"></div></div>
+      <div class="skeleton"><div class="bar"></div><div class="bar small"></div></div>
+      <div class="skeleton"><div class="bar"></div><div class="bar small"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============ PANEL DE PROGRESO INDEPENDIENTE ============ -->
+<div id="independentProgressModal" style="display:none; position:fixed; bottom:20px; right:20px; width:340px; background:linear-gradient(180deg,var(--card),var(--card-2)); border:1px solid var(--border-hi); border-radius:16px; z-index:9998; box-shadow:0 15px 40px rgba(0,0,0,.8); overflow:hidden;">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(255,255,255,.03); border-bottom:1px solid var(--border);">
+    <div style="font-size:.85rem; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px;">
+      <span class="spinner" style="width:12px; height:12px;"></span>
+      <span id="indepProgressTitle">Procesando...</span>
+    </div>
+    <button onclick="closeIndepProgress()" style="background:none; border:none; color:#ff6b6b; cursor:pointer; font-size:1rem;"><i class="fas fa-times"></i></button>
+  </div>
+  <div style="padding:16px;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+      <span style="font-size:.75rem; color:var(--text-dim);" id="indepProgressStage">Iniciando...</span>
+      <span style="font-size:.8rem; color:#4facfe; font-weight:700;" id="indepProgressPct">0%</span>
+    </div>
+    <div style="height:6px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; margin-bottom:10px;">
+      <div id="indepProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg,#4facfe,#f093fb); border-radius:3px; transition:width .4s;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:.75rem; color:var(--text-dim);">
+      <span class="tag" id="indepProgressQuality" style="background:rgba(79,172,254,.15); color:#4facfe; padding:2px 6px; border-radius:4px;">—</span>
+      <span id="indepProgressTime">00:00 / 00:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts modulares -->
+<script src="/static/js/common.js"></script>
+<script src="/static/js/player/state.js"></script>
+<script src="/static/js/player/ui.js"></script>
+<script src="/static/js/player/hls-status.js"></script>
+<script src="/static/js/player/progress.js"></script>
+<script src="/static/js/player/player-core.js"></script>
+<script src="/static/js/player/actions.js"></script>
+<script src="/static/js/player/list.js"></script>
+<script src="/static/js/player/controls.js"></script>
+<script src="/static/js/player/main.js"></script>
+</body>
+</html>
