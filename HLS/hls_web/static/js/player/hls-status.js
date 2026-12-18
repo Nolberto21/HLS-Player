@@ -12,7 +12,7 @@ function startHlsStatusPolling(mediaId) {
   const panel = document.getElementById('hlsStatusPanel');
   if (panel) panel.classList.add('show');
   pollHlsStatus(mediaId);
-  hlsStatusInterval = setInterval(() => pollHlsStatus(mediaId), 5000);
+  hlsStatusInterval = setInterval(() => pollHlsStatus(mediaId), 3000);
 }
 
 async function pollHlsStatus(mediaId) {
