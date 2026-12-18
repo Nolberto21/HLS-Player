@@ -9,7 +9,12 @@ from .todus_client import get_todus
 from .database import read_db_one, update_video, list_videos, _clear_field
 from .todus_upload import subir_hls_a_todus
 from .master import build_master_text
-from .playback import get_playback_position, PLAYBACK_REPAIR_BUFFER_SECONDS, _playlist_segment_times
+from .playback import (
+    get_playback_position,
+    PLAYBACK_REPAIR_BUFFER_SECONDS,
+    _playlist_segment_times,
+)
+
 
 def verificar_todus_video(media: dict) -> dict:
     todus = get_todus()
@@ -112,9 +117,11 @@ def verificar_todus_video(media: dict) -> dict:
 
     return result
 
+
 def reparar_hls_todus(media_id: str, progress_callback=None,
                       from_seconds: float | None = None,
-                      current_position: float | None = None) -> dict:
+                      current_position: float | None = None,
+                      only_quality: str | None = None) -> dict:
     """Sube a ToDus los archivos HLS locales que falten.
 
     Si `from_seconds` no es None, solo se reparan los segmentos cuyo final
@@ -122,6 +129,8 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
     playlists se reparan siempre que falten (son archivos pequeños).
     `current_position` permite priorizar los segmentos futuros sobre el
     buffer detrás de la posición actual.
+    `only_quality` limita la reparación a una sola calidad (la que se está
+    reproduciendo).
     """
     media = read_db_one(media_id)
     if not media or media.get("status") != "completed":
@@ -147,6 +156,10 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
     if not internal_id:
         return {"estado": "sin_archivos_locales"}
     local_root = MEDIA_DIR / internal_id
+
+    qualities = list(media.get("qualities", []))
+    if only_quality:
+        qualities = [q for q in qualities if q == only_quality]
 
     try:
         archivos_bucket = todus.list_prefix(prefix, host=host, raise_on_error=True)
@@ -191,7 +204,7 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
     master_key = f"{prefix}master.m3u8"
 
     total_archivos = int(master_key not in keys)
-    for quality in media.get("qualities", []):
+    for quality in qualities:
         quality_dir = local_root / quality
         if not quality_dir.is_dir():
             continue
@@ -227,12 +240,13 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
                 "done": procesados, "total": total_archivos,
                 "filename": filename, "updated_at": datetime.utcnow().isoformat(),
                 "parcial": from_seconds is not None,
+                "only_quality": only_quality,
             })
 
     if master_key not in keys:
         media_para_master = dict(media)
         media_para_master["todus_hls"] = {
-            **info, "qualities": list(media.get("qualities", [])),
+            **info, "qualities": list(qualities),
         }
         master_text = build_master_text(media_para_master)
         if master_text:
@@ -248,7 +262,7 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
         else:
             errores.append("No se pudo generar master.m3u8")
 
-    for quality in media.get("qualities", []):
+    for quality in qualities:
         quality_dir = local_root / quality
         remote_quality_dir = f"{carpeta}_{quality}"
         playlist_key = f"{prefix}{remote_quality_dir}/playlist.m3u8"
@@ -273,8 +287,6 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
                 time.sleep(0.05)
 
         if from_seconds is not None:
-            # Parcial: la calidad vale si la playlist existe (los segmentos
-            # fuera de scope se ignoran a propósito).
             if playlist_key in keys:
                 calidades_ok.append(quality)
             else:
@@ -299,7 +311,7 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
     if from_seconds is not None:
         estado = "ok" if not errores else "parcial"
     else:
-        if master_ok and len(calidades_ok) == len(media.get("qualities", [])):
+        if master_ok and len(calidades_ok) == len(qualities):
             estado = "ok"
         elif keys:
             estado = "parcial"
@@ -312,6 +324,7 @@ def reparar_hls_todus(media_id: str, progress_callback=None,
         "parcial": from_seconds is not None,
         "from_seconds": from_seconds,
         "current_position": current_position,
+        "only_quality": only_quality,
     }
     if errores:
         result["errores"] = errores[:10]
