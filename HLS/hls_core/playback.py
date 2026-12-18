@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 PLAYBACK_HEARTBEAT_TIMEOUT = 25.0      # s sin heartbeat → "no está viendo"
-PLAYBACK_REPAIR_BUFFER_SECONDS = 60.0  # margen detrás de la posición actual
+PLAYBACK_REPAIR_BUFFER_SECONDS = 30.0  # margen detrás de la posición actual
 
 _PLAYBACK_STATE: dict[str, dict] = {}
 _PLAYBACK_LOCK = threading.Lock()
