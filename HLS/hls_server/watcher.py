@@ -1,8 +1,15 @@
-"""Watcher que repara los HLS subidos a ToDus cada 10 s."""
+"""Watcher que repara los HLS subidos a ToDus cada 5 s."""
 import asyncio
 
 import hls_core
-from hls_core import MEDIA_DIR, RUNTIME, list_videos, reparar_hls_todus, get_playback_position
+from hls_core import (
+    MEDIA_DIR,
+    RUNTIME,
+    list_videos,
+    reparar_hls_todus,
+    get_playback_position,
+    get_playback_quality,
+)
 from .deps import (
     _TODUS_REPAIR_LOCK,
     _TODUS_STATUS_CACHE,
@@ -13,12 +20,12 @@ from .deps import (
 
 
 async def _vigilar_hls_todus():
-    """Cada 10 s repara los HLS completados.
+    """Cada 5 s repara los HLS completados.
 
     Si el reproductor está enviando heartbeat (video reproduciéndose), la
-    reparación es PARCIAL: solo se resuben los segmentos desde
-    `posición − 60 s` hasta el final, priorizando los futuros. Si no hay
-    heartbeat, se hace reparación completa como antes.
+    reparación es PARCIAL: solo se resuben los segmentos de la calidad
+    activa desde `posición − 30 s` hasta el final, priorizando los futuros.
+    Si no hay heartbeat, se hace reparación completa como antes.
     """
     while True:
         try:
@@ -37,21 +44,27 @@ async def _vigilar_hls_todus():
                             continue
 
                         position = get_playback_position(media_id)
+                        active_quality = get_playback_quality(media_id)
+
                         from_seconds = None
                         current_position = None
+                        only_quality = None
+
                         if position is not None:
                             from_seconds = max(
                                 0.0,
                                 position - hls_core.PLAYBACK_REPAIR_BUFFER_SECONDS,
                             )
                             current_position = position
+                            only_quality = active_quality
 
                         modo = "parcial" if from_seconds is not None else "completo"
                         msg = f"Comprobando archivos remotos (modo {modo}"
+                        if only_quality:
+                            msg += f", calidad {only_quality}"
                         if from_seconds is not None:
-                            msg += f", desde {int(from_seconds)}s)"
-                        else:
-                            msg += ")"
+                            msg += f", desde {int(from_seconds)}s"
+                        msg += ")"
                         _set_todus_job(media_id, status="checking",
                                        action="repair", message=msg)
 
@@ -64,7 +77,7 @@ async def _vigilar_hls_todus():
 
                         resultado = await _run_blocking(
                             reparar_hls_todus, media_id, _repair_progress,
-                            from_seconds, current_position,
+                            from_seconds, current_position, only_quality,
                         )
 
                         if (resultado.get("estado") in ("error", "parcial")
