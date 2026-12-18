@@ -93,8 +93,32 @@ function loadHls(url, video) {
   if (Hls.isSupported()) {
     hls = new Hls({
       enableWorker: true,
-      maxBufferLength: 60,
-      maxMaxBufferLength: 600,
+
+	  // Objetivo y tope de buffer delantero
+      maxBufferLength: 600,
+      maxMaxBufferLength: 1500,
+	  
+	  // Límite de bytes para no acumular RAM ni pedir de más
+	  maxBufferSize: 80 * 1000 * 1000,      // 80 MB
+
+	  // Liberar lo ya reproducido
+	  backBufferLength: 60,        // 60 s detrás
+
+	  // Behavior en red inestable
+	  maxLoadingRetry: 10,
+	  startFragPrefetch: true,
+
+	  // Reintentos y tolerancia
+	  manifestLoadingMaxRetry: 6,
+	  levelLoadingMaxRetry: 6,
+	  fragLoadingMaxRetry: 10,
+	  fragLoadingRetryDelay: 1000,
+	  fragLoadingMaxRetryTimeout: 15000,
+
+	  // No descargar demasiado agresivamente
+	  maxBufferHole: 0.5,
+	  lowLatencyMode: false,
+	  
     });
     window.hls = hls;
     hls.loadSource(url);
