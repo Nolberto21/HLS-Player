@@ -98,4 +98,4 @@ async def _vigilar_hls_todus():
             raise
         except Exception as e:
             print(f"[TODUS-WATCH] Error verificando ToDus: {e}")
-        await asyncio.sleep(3)
+        await asyncio.sleep(5)
