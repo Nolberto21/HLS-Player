@@ -36,6 +36,17 @@ def get_playback_position(media_id: str):
         return state["position"]
 
 
+def get_playback_quality(media_id: str):
+    """Calidad activa (p. ej. '480p') si hay heartbeat reciente; None si no."""
+    with _PLAYBACK_LOCK:
+        state = _PLAYBACK_STATE.get(media_id)
+        if not state:
+            return None
+        if time.time() - state["updated_at"] > PLAYBACK_HEARTBEAT_TIMEOUT:
+            return None
+        return state.get("quality")
+
+
 def _playlist_segment_times(playlist_path: Path):
     """[(filename, start_s, duration_s), ...] desde el .m3u8 local."""
     out = []
@@ -62,6 +73,7 @@ def _playlist_segment_times(playlist_path: Path):
     except Exception:
         pass
     return out
+
 
 def get_repair_scope(media_id: str):
     """Devuelve (from_seconds, current_position) o (None, None)."""
