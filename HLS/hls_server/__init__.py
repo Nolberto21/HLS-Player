@@ -1,0 +1,1 @@
+"""Paquete hls_server — división modular de hls_server.py."""
