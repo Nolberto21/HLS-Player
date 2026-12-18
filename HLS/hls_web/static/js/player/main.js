@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* Heartbeat → /api/playback/{media_id} */
 (function () {
-  const INTERVAL_MS = 5000;
+  const INTERVAL_MS = 3000;
   let lastSent = 0;
   let lastMediaId = null;
 
