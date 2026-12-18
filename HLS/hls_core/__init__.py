@@ -12,9 +12,15 @@ from .profiles import (
     _load_auto_reparar_todus,
 )
 from .playback import (
-    PLAYBACK_HEARTBEAT_TIMEOUT, PLAYBACK_REPAIR_BUFFER_SECONDS,
-    _PLAYBACK_STATE, _PLAYBACK_LOCK,
-    set_playback_position, get_playback_position, _playlist_segment_times,
+    PLAYBACK_HEARTBEAT_TIMEOUT,
+    PLAYBACK_REPAIR_BUFFER_SECONDS,
+    _PLAYBACK_STATE,
+    _PLAYBACK_LOCK,
+    set_playback_position,
+    get_playback_position,
+    get_playback_quality,
+    _playlist_segment_times,
+    get_repair_scope,
 )
 from .database import (
     _init_sqlite, _db, read_db_one, insert_video, update_video,
@@ -43,7 +49,13 @@ __all__ = [
     # profiles
     "COMPRESSION_PROFILES", "BASE_QUALITIES", "Runtime", "RUNTIME",
     # playback
-    "set_playback_position", "get_playback_position",
+    "PLAYBACK_HEARTBEAT_TIMEOUT",
+    "PLAYBACK_REPAIR_BUFFER_SECONDS",
+    "set_playback_position",
+    "get_playback_position",
+    "get_playback_quality",
+    "_playlist_segment_times",
+    "get_repair_scope",
     # database
     "read_db_one", "insert_video", "update_video",
     "delete_video_db", "list_videos", "count_by_status",
